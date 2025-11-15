@@ -1,0 +1,46 @@
+# Sensitive configuration
+.env
+config/docker-compose.yml
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Data files
+*.pdf
+*.csv
+!examples/*.csv
+logs/
+*.log
+*.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Mayan specific
+media/
+app_media/
+redis_data/
+
+# Backups
+*.bak
+*.backup

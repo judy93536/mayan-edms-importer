@@ -1,0 +1,61 @@
+version: '3.9'
+
+# Mayan EDMS Docker Compose Configuration Example
+#
+# This configuration uses an external PostgreSQL database.
+# Edit the database connection details below before deploying.
+#
+# IMPORTANT: The tmpfs mount for /tmp is critical to avoid lock file permission issues!
+
+services:
+  app:
+    image: mayanedms/mayanedms:s4.10
+    container_name: mayan_app
+    restart: unless-stopped
+    environment:
+      # Database Configuration - Edit these values
+      MAYAN_DATABASES: |
+        {
+          'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': 'mayan_edms',
+            'USER': 'mayan_user',
+            'PASSWORD': 'CHANGE_ME_DATABASE_PASSWORD',
+            'HOST': 'your_postgres_host',
+            'PORT': '5432'
+          }
+        }
+      # Redis Configuration (using internal redis service)
+      MAYAN_CELERY_BROKER_URL: redis://redis:6379/0
+      MAYAN_CELERY_RESULT_BACKEND: redis://redis:6379/1
+      # Lock Manager Configuration
+      MAYAN_LOCK_MANAGER_BACKEND: mayan.apps.lock_manager.backends.redis_lock.RedisLock
+      MAYAN_LOCK_MANAGER_BACKEND_ARGUMENTS: '{"redis_url":"redis://redis:6379/2"}'
+    ports:
+      - "8000:8000"
+    volumes:
+      - app_media:/var/lib/mayan
+    # CRITICAL: tmpfs mount prevents lock file permission errors
+    tmpfs:
+      - /tmp:mode=1777,size=1G
+    depends_on:
+      - redis
+    networks:
+      - mayan
+
+  redis:
+    image: redis:7-alpine
+    container_name: mayan_redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - mayan
+
+volumes:
+  app_media:
+  redis_data:
+
+networks:
+  mayan:
+    driver: bridge
