@@ -24,6 +24,7 @@ build/
 logs/
 *.log
 *.txt
+!requirements.txt
 
 # IDE
 .vscode/
